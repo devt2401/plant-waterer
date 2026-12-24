@@ -1,0 +1,7 @@
+{
+  "name": "plant-waterer-test",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test.mjs" },
+  "dependencies": { "avr8js": "0.21.1" }
+}
