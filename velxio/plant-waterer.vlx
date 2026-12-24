@@ -1,0 +1,287 @@
+{
+  "format": "velxio-project",
+  "version": 1,
+  "exportedAt": "2026-12-24T20:21:23.858Z",
+  "name": "Plant waterer",
+  "boards": [
+    {
+      "id": "arduino-uno",
+      "name": "Arduino Uno",
+      "boardKind": "arduino-uno",
+      "x": 160,
+      "y": 300,
+      "activeFileGroupId": "group-arduino-uno",
+      "languageMode": "arduino",
+      "serialBaudRate": 9600,
+      "libraries": []
+    }
+  ],
+  "fileGroups": {
+    "group-arduino-uno": [
+      {
+        "name": "sketch.ino",
+        "content": "#define SOAK_MS 15000UL\n// Waters a plant when its soil gets dry, and stops if the water isn't reaching it.\n\nconst byte BUTTON = 2, PUMP = 7, WARNING = 13, SOIL = A0;\n\n// Set these for your own sensor. The README explains how.\nconst int DRY_READING = 600;    // sensor in dry air\nconst int WET_READING = 280;    // sensor in a glass of water\nconst int WATER_BELOW = 30;     // percent\n\nconst byte MAX_TRIES = 3;       // waterings in a row before it gives up\n\n#ifndef PUMP_MS\n#define PUMP_MS 3000UL          // how long each watering lasts\n#endif\n#ifndef SOAK_MS\n#define SOAK_MS 600000UL        // time for water to soak in before checking again\n#endif\n#ifndef CHECK_MS\n#define CHECK_MS 2000UL\n#endif\n\nbool pumping = false, watered = false, gaveUp = false, buttonWasDown = false;\nbyte tries = 0;\nunsigned long pumpChangedAt = 0, checkedAt = 0, buttonAt = 0;\n\n// Soil moisture in percent, or -1 if the reading can't be right\nint readMoisture() {\n  long total = 0;\n  for (byte i = 0; i < 16; i++) total += analogRead(SOIL);\n  int reading = total / 16;\n  if (reading < 100 || reading > 900) return -1;\n  return constrain(map(reading, DRY_READING, WET_READING, 0, 100), 0, 100);\n}\n\nvoid setPump(bool on) {\n  pumping = on;\n  pumpChangedAt = millis();\n  digitalWrite(PUMP, on);\n  if (on) watered = true;\n  Serial.println(on ? \"Pump on\" : \"Pump off\");\n}\n\nbool buttonPressed() {\n  if (millis() - buttonAt < 50) return false;   // ignores the button's bounce\n  buttonAt = millis();\n  bool down = digitalRead(BUTTON) == LOW, pressed = down && !buttonWasDown;\n  buttonWasDown = down;\n  return pressed;\n}\n\nvoid checkSoil() {\n  int moisture = readMoisture();\n  if (moisture < 0) {\n    Serial.println(\"Check the soil sensor\");\n    digitalWrite(WARNING, HIGH);\n    return;\n  }\n  Serial.print(\"Moisture: \"); Serial.print(moisture); Serial.println(\"%\");\n\n  if (moisture >= WATER_BELOW) {\n    tries = 0;\n    gaveUp = false;\n  } else if (!gaveUp && (!watered || millis() - pumpChangedAt >= SOAK_MS)) {\n    if (tries < MAX_TRIES) { tries++; setPump(true); }\n    else { gaveUp = true; Serial.println(\"Still dry. Check the water tank and pipe\"); }\n  }\n  digitalWrite(WARNING, gaveUp);\n}\n\nvoid setup() {\n  digitalWrite(PUMP, LOW);\n  pinMode(PUMP, OUTPUT);\n  pinMode(WARNING, OUTPUT);\n  pinMode(BUTTON, INPUT_PULLUP);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  bool pressed = buttonPressed();\n  if (pumping) {\n    if (millis() - pumpChangedAt >= PUMP_MS) setPump(false);\n    return;\n  }\n  if (pressed) {                 // the button waters now and clears the warning\n    tries = 0;\n    gaveUp = false;\n    digitalWrite(WARNING, LOW);\n    setPump(true);\n  } else if (millis() - checkedAt >= CHECK_MS) {\n    checkedAt = millis();\n    checkSoil();\n  }\n}\n"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "soil",
+      "metadataId": "potentiometer",
+      "x": 60,
+      "y": 60,
+      "properties": {
+        "min": "0",
+        "max": "1023",
+        "value": "330"
+      }
+    },
+    {
+      "id": "pump",
+      "metadataId": "led",
+      "x": 600,
+      "y": 20,
+      "properties": {
+        "color": "blue"
+      }
+    },
+    {
+      "id": "resistor",
+      "metadataId": "resistor",
+      "x": 500,
+      "y": 80,
+      "properties": {
+        "value": "220"
+      }
+    },
+    {
+      "id": "button",
+      "metadataId": "pushbutton",
+      "x": 640,
+      "y": 190,
+      "properties": {
+        "color": "green",
+        "label": "Water now"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "w0",
+      "start": {
+        "componentId": "arduino-uno",
+        "pinName": "5V",
+        "x": 0,
+        "y": 0
+      },
+      "end": {
+        "componentId": "soil",
+        "pinName": "VCC",
+        "x": 0,
+        "y": 0
+      },
+      "waypoints": [
+        {
+          "x": 320,
+          "y": 546
+        },
+        {
+          "x": 115,
+          "y": 546
+        }
+      ],
+      "color": "#ff0000"
+    },
+    {
+      "id": "w1",
+      "start": {
+        "componentId": "arduino-uno",
+        "pinName": "A0",
+        "x": 0,
+        "y": 0
+      },
+      "end": {
+        "componentId": "soil",
+        "pinName": "SIG",
+        "x": 0,
+        "y": 0
+      },
+      "waypoints": [
+        {
+          "x": 368,
+          "y": 558
+        },
+        {
+          "x": 105,
+          "y": 558
+        }
+      ],
+      "color": "#ffdd00"
+    },
+    {
+      "id": "w2",
+      "start": {
+        "componentId": "arduino-uno",
+        "pinName": "GND.1",
+        "x": 0,
+        "y": 0
+      },
+      "end": {
+        "componentId": "soil",
+        "pinName": "GND",
+        "x": 0,
+        "y": 0
+      },
+      "waypoints": [
+        {
+          "x": 275.5,
+          "y": 200
+        },
+        {
+          "x": 95,
+          "y": 200
+        }
+      ],
+      "color": "#000000"
+    },
+    {
+      "id": "w3",
+      "start": {
+        "componentId": "arduino-uno",
+        "pinName": "7",
+        "x": 0,
+        "y": 0
+      },
+      "end": {
+        "componentId": "resistor",
+        "pinName": "1",
+        "x": 0,
+        "y": 0
+      },
+      "waypoints": [
+        {
+          "x": 349,
+          "y": 91.7
+        }
+      ],
+      "color": "#00aaff"
+    },
+    {
+      "id": "w4",
+      "start": {
+        "componentId": "resistor",
+        "pinName": "2",
+        "x": 0,
+        "y": 0
+      },
+      "end": {
+        "componentId": "pump",
+        "pinName": "A",
+        "x": 0,
+        "y": 0
+      },
+      "waypoints": [
+        {
+          "x": 631,
+          "y": 91.7
+        }
+      ],
+      "color": "#00aaff"
+    },
+    {
+      "id": "w5",
+      "start": {
+        "componentId": "pump",
+        "pinName": "C",
+        "x": 0,
+        "y": 0
+      },
+      "end": {
+        "componentId": "arduino-uno",
+        "pinName": "GND.2",
+        "x": 0,
+        "y": 0
+      },
+      "waypoints": [
+        {
+          "x": 621,
+          "y": 80
+        },
+        {
+          "x": 590,
+          "y": 80
+        },
+        {
+          "x": 590,
+          "y": 534
+        },
+        {
+          "x": 329.5,
+          "y": 534
+        }
+      ],
+      "color": "#000000"
+    },
+    {
+      "id": "w6",
+      "start": {
+        "componentId": "arduino-uno",
+        "pinName": "2",
+        "x": 0,
+        "y": 0
+      },
+      "end": {
+        "componentId": "button",
+        "pinName": "1.l",
+        "x": 0,
+        "y": 0
+      },
+      "waypoints": [
+        {
+          "x": 396.5,
+          "y": 262
+        },
+        {
+          "x": 615,
+          "y": 262
+        },
+        {
+          "x": 615,
+          "y": 209
+        }
+      ],
+      "color": "#00cc00"
+    },
+    {
+      "id": "w7",
+      "start": {
+        "componentId": "button",
+        "pinName": "2.l",
+        "x": 0,
+        "y": 0
+      },
+      "end": {
+        "componentId": "arduino-uno",
+        "pinName": "GND.3",
+        "x": 0,
+        "y": 0
+      },
+      "waypoints": [
+        {
+          "x": 630,
+          "y": 228
+        },
+        {
+          "x": 630,
+          "y": 522
+        },
+        {
+          "x": 339,
+          "y": 522
+        }
+      ],
+      "color": "#000000"
+    }
+  ],
+  "activeBoardId": "arduino-uno"
+}
