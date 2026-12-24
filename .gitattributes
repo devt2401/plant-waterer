@@ -1,0 +1,2 @@
+# Count the Arduino code, not the test tools, in the language bar
+test/** linguist-detectable=false
