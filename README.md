@@ -29,6 +29,20 @@ Connect the sensor and relay module to 5V and GND. Run the pump's supply through
 - **Check which way your relay switches.** This code turns the pump on by setting pin 7 high. Many relay modules work the other way round and would run the pump all the time, so test with the tank empty.
 - Keep the Uno, relay and supply away from the water, and higher than the tank.
 
+## Try it online
+
+![The plant waterer circuit in Velxio: an Arduino Uno, a knob, a blue light and a button](images/circuit.png)
+
+1. Download [plant-waterer.vlx](velxio/plant-waterer.vlx).
+2. Go to [velxio.dev/editor](https://velxio.dev/editor/), choose Open project and pick the file.
+3. Press Run, then open Serial and turn the knob to about the middle to dry the soil out.
+
+Velxio has no soil sensor or pump, so the knob stands in for the soil and the blue light for the pump. The online version waits 15 seconds between waterings instead of 10 minutes. After three waterings the warning light on the Uno comes on. Hold the green button for a moment to water again.
+
+This circuit is only for trying the code. Real parts need the relay, diode and separate pump supply described above.
+
+If you change the code, run `node velxio/make-project.js` to update the project file.
+
 ## Set it up
 
 1. Open `plant-waterer/plant-waterer.ino` in the Arduino IDE. Leave the pump unplugged.
