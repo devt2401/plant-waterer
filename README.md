@@ -1,15 +1,10 @@
 # Plant waterer
 
-An Arduino Uno that waters a plant when its soil gets dry. If the soil is still dry after three waterings, it stops and turns on a warning light, so an empty tank or a loose pipe doesn't leave the pump running.
+Waters a plant when its soil gets dry, and gives up after three waterings if the soil is still dry. Otherwise an empty tank or a loose pipe would leave the pump running for good. A warning light tells you it has stopped.
 
-**Status:** it passes its tests on a simulated Uno. It hasn't been built with real parts yet.
+It checks the soil every 2 seconds and waters for 3 seconds when moisture drops below 30%, then waits 10 minutes for the water to soak in. If the sensor gives a reading that can't be real, usually from a loose wire, it doesn't water at all. The button waters once and clears the warning.
 
-## What it does
-
-- Checks the soil every 2 seconds and waters for 3 seconds when moisture drops below 30%
-- Waits 10 minutes for the water to soak in before checking whether it needs more
-- Doesn't water when the sensor's reading is impossible, which usually means a wiring fault
-- Waters once when you press the button, which also clears the warning
+So far it has only run on a simulated Uno, not with a real pump.
 
 ## Parts and wiring
 
@@ -63,5 +58,3 @@ cd test
 npm install
 npm test
 ```
-
-[Changelog](CHANGELOG.md)
